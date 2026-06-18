@@ -1,0 +1,131 @@
+========================================================================
+VIVA & PRESENTATION GUIDE: AI RESUME ANALYZER AND RESUME BUILDER
+========================================================================
+
+🔹 PART 1: PROJECT OVERVIEW
+
+* What this project does:
+This project is an intelligent web application that acts as a virtual HR assistant. It allows job seekers to upload their resumes, grades them based on Applicant Tracking System (ATS) standards, and tells them what skills they are missing. It also provides a "Resume Builder" so they can create a better, formatted resume.
+
+* Main features:
+1. Secure Login system with two roles: User and Admin.
+2. File Upload & Text Extraction (PDF/DOCX).
+3. AI Analysis that reads the resume and generates an ATS score, summary, and improvement tips.
+4. Admin Dashboard that shows system-wide analytics (total users, average scores, charts).
+5. Report Generation that creates 5 downloadable PDF reports for the Admin.
+
+* Technology stack used and why:
+- Python: The core programming language, chosen for its simplicity and powerful data libraries.
+- Streamlit: Used for the Frontend UI because it allows rapid development of data-driven web apps without needing HTML/CSS.
+- SQLite: Used for the Database because it is lightweight, serverless, and perfect for local data storage.
+- Google Gemini API: The AI "Brain", used because it is highly capable of parsing text and returning structured JSON data.
+- PyPDF2 / pdfplumber: Used to safely read and extract text from PDF files.
+- ReportLab: Used to dynamically draw and generate formatted PDF documents.
+
+------------------------------------------------------------------------
+
+🔹 PART 2: FILE STRUCTURE EXPLANATION
+
+1. app.py
+- Purpose: The main user interface and central controller.
+- Functionality: It creates the web pages, handles login routing (User vs Admin), shows forms, buttons, and charts.
+- Connection: It imports and uses functions from ALL other files.
+
+2. database.py
+- Purpose: The database manager.
+- Functionality: It contains SQL queries to create tables, save new users, save resumes, and fetch analytics (like total users or average score).
+- Connection: Called by `app.py` whenever data needs to be saved or shown.
+
+3. ai_analyzer.py
+- Purpose: The AI connector.
+- Functionality: It takes the raw text from the resume, wraps it in a strict prompt, and sends it to the Google Gemini API. It then converts the AI's response into a Python dictionary.
+- Connection: Called by `app.py` when the user clicks "Analyze with AI".
+
+4. pdf_parser.py
+- Purpose: The file reader.
+- Functionality: It takes the uploaded PDF or Word document and rips out all the text so the AI can read it.
+- Connection: Used by `app.py` right after a file is uploaded.
+
+5. report_generator.py
+- Purpose: The PDF maker.
+- Functionality: It uses the ReportLab library to draw titles, bullet points, and text onto a blank PDF canvas, returning a finished PDF file.
+- Connection: Used by `app.py` when an Admin clicks a "Download" button, or a User builds a resume.
+
+------------------------------------------------------------------------
+
+🔹 PART 3: CODE BREAKDOWN (VERY IMPORTANT)
+
+>> 1. Authentication & Routing (app.py)
+What it does: Checks the email during login. If the email is "admin@gmail.com", it shows the Admin panel. Otherwise, it shows User tools.
+Why it is used: To enforce strict Role-Based Access Control (RBAC).
+How it works: `login_user()` checks the SQLite DB. The result is stored in `st.session_state['user']`. The code checks `user[3]` (the role). If role == 'admin', `menu = ["Admin Dashboard"]`.
+
+>> 2. PDF Parsing (pdf_parser.py)
+What it does: Extracts text from PDFs.
+Why it is used: AI models cannot read raw PDF binary files directly; they need plain text strings.
+How it works: It opens the file stream, uses `PyPDF2.PdfReader` to loop through every page, and appends `page.extract_text()` to a single string variable.
+
+>> 3. AI Integration (ai_analyzer.py)
+What it does: Sends text to Gemini and asks for a structured response.
+Why it is used: To get actionable insights (like ATS score and missing skills) rather than just a conversational chat.
+How it works:
+1. `genai.configure` sets the API key.
+2. We define a highly specific Prompt telling the AI "You are an ATS analyzer... return ONLY JSON format".
+3. We send the text using `model.generate_content(prompt)`.
+4. We use `json.loads(text)` to convert the AI's text into a Python dictionary.
+
+>> 4. Database Storage (database.py)
+What it does: Saves the AI analysis safely.
+Why it is used: So users can view their past results without re-analyzing, and so Admins can see system-wide stats.
+How it works: `cursor.execute("INSERT INTO analysis...")` takes the ATS score, skills (converted to text using `json.dumps`), and saves it to the SQLite file. `conn.commit()` saves the changes.
+
+>> 5. Admin Analytics (app.py & database.py)
+What it does: Generates charts for the Admin.
+Why it is used: To provide business intelligence and system overview.
+How it works: `get_ats_scores()` fetches all scores from the DB. Python's `matplotlib` creates a Pie Chart dividing scores into Low, Medium, and High, and Streamlit renders it using `st.pyplot()`.
+
+------------------------------------------------------------------------
+
+🔹 PART 4: SIMPLIFIED EXPLANATION (FOR VIVA)
+
+"This part of the code is used to upload the resume and extract text from it so that we can send it to the AI for analysis."
+
+"Our AI module takes the extracted text, wraps it in a strict prompt, and asks Google Gemini to evaluate the resume. The AI returns a structured JSON response containing the ATS score and missing skills."
+
+"Our Database module is built with SQLite. Every time a user registers or uploads a resume, we execute an SQL INSERT query to permanently save their data, which allows our Admin dashboard to generate live charts."
+
+"The Admin Dashboard is protected by a Role-Based check. When an admin logs in, the code fetches aggregated data from the database—like total users and top skills—and displays them using Streamlit charts."
+
+------------------------------------------------------------------------
+
+🔹 PART 5: VIVA QUESTIONS & ANSWERS
+
+Q1: What does this file do? (If pointing at ai_analyzer.py)
+A: This file handles the communication with Google's Gemini AI. It takes the text from the user's resume, constructs a specific prompt asking for ATS metrics, and parses the AI's response into a JSON dictionary so the rest of our app can read it.
+
+Q2: How does the AI integration work?
+A: We use the `google-generativeai` SDK. We pass our private API key, select the `gemini-2.5-flash` model, and send it a prompt along with the resume text. We specifically instruct the AI to return data in JSON format so we can easily separate the ATS Score, Summary, and Missing Skills.
+
+Q3: How is data stored?
+A: Data is stored locally using SQLite. We have relational tables for Users, Resumes, and Analysis. For example, the Resumes table has a foreign key linking it to the Users table, ensuring data integrity.
+
+Q4: How does the login system work?
+A: When a user registers, we hash their password using SHA-256 for security and store it in the database. During login, we hash their input password and compare it to the database. We also retrieve their 'role' (user or admin) which dictates what screens they are allowed to see.
+
+Q5: How are reports generated?
+A: Reports are generated dynamically using the `ReportLab` Python library. We fetch the user's AI analysis data from the SQLite database, create a blank PDF canvas in memory, draw the text and titles onto it, and provide it to the user as a downloadable file via Streamlit.
+
+------------------------------------------------------------------------
+
+🔹 PART 6: KEY POINTS TO SAY IN PRESENTATION
+
+* Project Flow: Start by explaining the user journey: Registration -> Upload Resume -> AI Processing -> Results Dashboard -> Resume Builder.
+* AI Integration: Emphasize that you used Google's Gemini-2.5-Flash model and utilized "Prompt Engineering" to force the AI to return strictly structured JSON data instead of standard chat text.
+* Architecture: Highlight that you separated the logic cleanly into modules (app.py for UI, database.py for Data, ai_analyzer.py for Logic).
+* Admin vs User Role: Make sure to highlight your Role-Based Access Control (RBAC). Mention how normal users are restricted from downloading analytical reports, while Admins get a bird's-eye view with data visualizations and full report access.
+
+------------------------------------------------------------------------
+
+🔹 PART 7: SUMMARY (MEMORY VERSION)
+
+"My project is an AI-powered Resume Analyzer built with Python, Streamlit, and SQLite. It takes user-uploaded resumes, extracts the text, and uses the Google Gemini AI to evaluate them against ATS standards. The system scores the resume, highlights missing skills, and allows users to build improved resumes. Finally, it features strict Role-Based Access Control, providing normal users with personal feedback, while giving Administrators a powerful analytics dashboard with charts and downloadable PDF reports."

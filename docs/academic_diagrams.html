@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Diagrams - AI Resume Analyzer System</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            background-color: white;
+            color: black;
+            margin: 40px auto;
+            max-width: 1000px;
+        }
+        h2 {
+            text-align: center;
+            border-bottom: 2px solid black;
+            padding-bottom: 10px;
+            margin-top: 50px;
+            text-transform: uppercase;
+        }
+        .diagram-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            page-break-after: always;
+        }
+        @media print {
+            .diagram-container {
+                border: none;
+            }
+            body {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 style="text-align: center;">AI Resume Analyzer and Resume Builder System</h1>
+    <p style="text-align: center;"><strong>Project Diagrams</strong></p>
+
+    <h2>1. Flowchart</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+        %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'tertiaryColor': '#ffffff', 'edgeLabelBackground':'#ffffff', 'fontFamily': 'Times New Roman'}}}%%
+        graph TD
+            Start([Start]) --> Login[Login/Register]
+            Login --> Role{Role Decision}
+            
+            Role -- User --> Upload[Upload Resume]
+            Upload --> Parse[Parse Resume]
+            Parse --> AI[AI Analysis Gemini API]
+            AI --> Display[Display Results]
+            Display --> Builder[Resume Builder]
+            Builder --> DownloadRes[Download Resume]
+            DownloadRes --> EndUser([End])
+            
+            Role -- Admin --> AdminDash[Admin Dashboard]
+            AdminDash --> ViewUsers[View Users]
+            ViewUsers --> ViewAnalysis[View Analysis]
+            ViewAnalysis --> GenReports[Generate Reports]
+            GenReports --> DownloadReports[Download Reports]
+            DownloadReports --> ViewCharts[View Charts]
+            ViewCharts --> EndAdmin([End])
+        </div>
+    </div>
+
+    <h2>2. ER Diagram</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+        %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'tertiaryColor': '#ffffff', 'fontFamily': 'Times New Roman'}}}%%
+        erDiagram
+            USERS ||--o{ RESUMES : "one-to-many"
+            RESUMES ||--o| ANALYSIS : "one-to-one"
+            RESUMES ||--o{ REPORTS : "one-to-many"
+            
+            USERS {
+                int id PK
+                string name
+                string email
+                string password
+                string role
+            }
+            
+            RESUMES {
+                int id PK
+                int user_id FK
+                string file_name
+                string extracted_text
+                datetime upload_date
+            }
+            
+            ANALYSIS {
+                int id PK
+                int resume_id FK
+                int ats_score
+                string summary
+                string skills
+                string missing_skills
+                string suggestions
+            }
+            
+            REPORTS {
+                int id PK
+                int resume_id FK
+                string report_type
+                string content
+                datetime created_at
+            }
+        </div>
+    </div>
+
+    <h2>3. DFD Level 0 (Context Diagram)</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+        %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'tertiaryColor': '#ffffff', 'edgeLabelBackground':'#ffffff', 'fontFamily': 'Times New Roman'}}}%%
+        graph LR
+            User[User] -- Resume Upload --> System((AI Resume Analyzer System))
+            System -- Results --> User
+            
+            Admin[Admin] -- Request Reports --> System
+            System -- Reports --> Admin
+            
+            System -- Data --> API[Gemini API]
+            API -- Insights --> System
+        </div>
+    </div>
+
+    <h2>4. DFD Level 1</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+        %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'tertiaryColor': '#ffffff', 'edgeLabelBackground':'#ffffff', 'fontFamily': 'Times New Roman'}}}%%
+        graph TD
+            User[User]
+            Admin[Admin]
+            API[Gemini API]
+            
+            DB1[(Users DB)]
+            DB2[(Resume DB)]
+            DB3[(Analysis DB)]
+            DB4[(Reports DB)]
+            
+            P1((1. Authentication))
+            P2((2. Resume Upload & Parsing))
+            P3((3. AI Analysis))
+            P4((4. Resume Builder))
+            P5((5. Report Generation))
+            P6((6. Admin Dashboard))
+            
+            User -- Credentials --> P1
+            Admin -- Credentials --> P1
+            P1 -- Verify --> DB1
+            
+            User -- Resume File --> P2
+            P2 -- Raw Text --> DB2
+            
+            P2 -- Extracted Text --> P3
+            P3 -- Prompt --> API
+            API -- Insights Response --> P3
+            P3 -- Structured Data --> DB3
+            
+            User -- Form Input --> P4
+            P4 -- Formatted Resume PDF --> User
+            
+            Admin -- View Data --> P6
+            P6 -- Request Reports --> P5
+            DB3 -- Analysis Data --> P5
+            P5 -- Report Data --> DB4
+            P5 -- 5 PDF Reports --> Admin
+        </div>
+    </div>
+
+    <h2>5. DFD Level 2 (Detailed)</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+        %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'tertiaryColor': '#ffffff', 'edgeLabelBackground':'#ffffff', 'fontFamily': 'Times New Roman'}}}%%
+        graph TD
+            API[Gemini API]
+            DB2[(Resume DB)]
+            DB3[(Analysis DB)]
+            DB4[(Reports DB)]
+            Admin[Admin]
+            
+            P31((3.1 Extract Text))
+            P32((3.2 Clean Data))
+            P33((3.3 Send to Gemini))
+            P34((3.4 Receive Insights))
+            P35((3.5 Store Analysis))
+            
+            DB2 -- Raw Resume --> P31
+            P31 -- Extracted Text --> P32
+            P32 -- Cleaned Text --> P33
+            P33 -- Prompt --> API
+            API -- Response --> P34
+            P34 -- Parsed Data --> P35
+            P35 -- Analysis Record --> DB3
+            
+            P51((5.1 Fetch Analysis))
+            P52((5.2 Format Report))
+            P53((5.3 Generate PDF))
+            P54((5.4 Store Report))
+            P55((5.5 Admin Download))
+            
+            DB3 -- Analysis Data --> P51
+            P51 -- Formatted Data --> P52
+            P52 -- Report Layout --> P53
+            P53 -- PDF Data --> P54
+            P54 -- Saved Report --> DB4
+            P54 -- PDF File --> P55
+            P55 -- Deliver PDF --> Admin
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+</html>
